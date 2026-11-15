@@ -8,8 +8,16 @@ const LIST_OF_DRIVES = "__LIST_OF_DRIVES__";
  */
 function generateIncrementalFullPaths(fullPath: string) {
   const pathComponents = fullPath.split(WINDOWS_PATH_SEPARATOR);
-  pathComponents[0] += WINDOWS_PATH_SEPARATOR;
-  return pathComponents;
+
+  const incrementalFullPaths: string[] = [];
+  incrementalFullPaths.push(pathComponents[0] + WINDOWS_PATH_SEPARATOR);
+
+  for (let i = 1; i < pathComponents.length; i++) {
+    const incrementalFullPath = pathComponents.slice(0, i + 1).join(WINDOWS_PATH_SEPARATOR);
+    incrementalFullPaths.push(incrementalFullPath);
+  }
+
+  return incrementalFullPaths;
 }
 
 /**
