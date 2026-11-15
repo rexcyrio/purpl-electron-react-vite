@@ -1,20 +1,27 @@
 import { useAppDispatch, useAppSelector } from "@renderer/store/hooks";
+import {
+  selectActiveFileExplorerItemIfAny,
+  selectFileExplorerItem,
+  selectSelectedFileExplorerItemInColumnIfAny
+} from "@renderer/store/selectors/selectFileExplorerItem";
 import { navigateTo } from "@renderer/store/slices/fileExplorerItemsSlice";
 import type * as CSS from "csstype";
-import PropTypes from "prop-types";
 import React, { useCallback, useEffect, useRef } from "react";
-import MemoArrowRight from "../icons/MemoArrowRight";
+import FolderArrowRight from "../icons/FolderArrowRight";
 import VirtualisedRowDisplayName from "./VirtualisedRowDisplayName";
 import VirtualisedRowIcon from "./VirtualisedRowIcon";
-import { selectActiveFileExplorerItemIfAny, selectFileExplorerItem, selectSelectedFileExplorerItemInColumnIfAny } from "@renderer/store/selectors/selectFileExplorerItem";
 
-VirtualisedRow.propTypes = {
-  data: PropTypes.number.isRequired,
-  index: PropTypes.number.isRequired,
-  style: PropTypes.object.isRequired
-};
+interface VirtualisedRowProps {
+  data: number;
+  index: number;
+  style: React.CSSProperties;
+}
 
-function VirtualisedRow({ data: columnIndex, index: rowIndex, style }): JSX.Element {
+export default function VirtualisedRow({
+  data: columnIndex,
+  index: rowIndex,
+  style
+}: VirtualisedRowProps) {
   const dispatch = useAppDispatch();
   const virtualisedRowRef = useRef<HTMLDivElement | null>(null);
 
@@ -137,7 +144,7 @@ function VirtualisedRow({ data: columnIndex, index: rowIndex, style }): JSX.Elem
         <VirtualisedRowDisplayName displayName={self.displayName} isActive={isActive} />
       </div>
 
-      {self.type === "folder" && <MemoArrowRight />}
+      {self.type === "folder" && <FolderArrowRight />}
     </div>
   );
 }
@@ -153,5 +160,3 @@ function getBackgroundColour(isActive: boolean, isSelected: boolean): CSS.Proper
     return "transparent";
   }
 }
-
-export default React.memo(VirtualisedRow);

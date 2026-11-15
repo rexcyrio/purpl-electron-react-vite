@@ -1,9 +1,16 @@
 import { useAppSelector } from "@renderer/store/hooks";
 import { selectActiveFileExplorerItem } from "@renderer/store/selectors/selectFileExplorerItem";
-import React from "react";
-import MemoFileIcon from "../icons/MemoFileIcon";
+import { FileExplorerItem } from "@renderer/utilities/FileExplorerItem";
+import FileExplorerLargeFileIcon from "../icons/FileExplorerLargeFileIcon";
 
-function ColumnFileInfo(): JSX.Element {
+const ATTRIBUTE_NAMES = [
+  "Size",
+  "Created",
+  "Modified",
+  "Last opened"
+] as const satisfies (keyof FileExplorerItem)[];
+
+export default function ColumnFileInfo() {
   const self = useAppSelector(selectActiveFileExplorerItem);
 
   return (
@@ -30,7 +37,7 @@ function ColumnFileInfo(): JSX.Element {
             gap: "1rem"
           }}
         >
-          <MemoFileIcon filePath={self.fullPath} size="large" />
+          <FileExplorerLargeFileIcon filePath={self.fullPath} />
           <div
             style={{
               padding: "0 1rem",
@@ -82,7 +89,3 @@ function ColumnFileInfo(): JSX.Element {
     </div>
   );
 }
-
-const ATTRIBUTE_NAMES = ["Size", "Created", "Modified", "Last opened"];
-
-export default React.memo(ColumnFileInfo);

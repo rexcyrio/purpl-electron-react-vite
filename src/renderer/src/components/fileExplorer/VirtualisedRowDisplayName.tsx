@@ -1,12 +1,12 @@
-import PropTypes from "prop-types";
-import React from "react";
+interface VirtualisedRowDisplayNameProps {
+  displayName: string;
+  isActive: boolean;
+}
 
-VirtualisedRowDisplayName.propTypes = {
-  displayName: PropTypes.string.isRequired,
-  isActive: PropTypes.bool.isRequired
-};
-
-function VirtualisedRowDisplayName({ displayName, isActive }): JSX.Element {
+export default function VirtualisedRowDisplayName({
+  displayName,
+  isActive
+}: VirtualisedRowDisplayNameProps) {
   return (
     <span
       className="overflow-ellipsis"
@@ -20,5 +20,3 @@ function VirtualisedRowDisplayName({ displayName, isActive }): JSX.Element {
     </span>
   );
 }
-
-export default React.memo(VirtualisedRowDisplayName);

@@ -1,14 +1,13 @@
 import { FileExplorerItem } from "@renderer/utilities/FileExplorerItem";
-import React from "react";
-import MemoFileIcon from "../icons/MemoFileIcon";
-import MemoFolderIcon from "../icons/MemoFolderIcon";
+import FileExplorerFolderIcon from "../icons/FileExplorerFolderIcon";
+import FileExplorerSmallFileIcon from "../icons/FileExplorerSmallFileIcon";
 
 interface VirtualisedRowIconProps {
   type: FileExplorerItem["type"];
-  fullPath: FileExplorerItem["fullPath"];
+  fullPath: string;
 }
 
-function VirtualisedRowIcon({ type, fullPath }: VirtualisedRowIconProps): JSX.Element {
+export default function VirtualisedRowIcon({ type, fullPath }: VirtualisedRowIconProps) {
   return (
     <div
       style={{
@@ -18,9 +17,11 @@ function VirtualisedRowIcon({ type, fullPath }: VirtualisedRowIconProps): JSX.El
         marginLeft: "0.25rem"
       }}
     >
-      {type === "file" ? <MemoFileIcon filePath={fullPath} size="small" /> : <MemoFolderIcon />}
+      {type === "file" ? (
+        <FileExplorerSmallFileIcon filePath={fullPath} />
+      ) : (
+        <FileExplorerFolderIcon />
+      )}
     </div>
   );
 }
-
-export default React.memo(VirtualisedRowIcon);

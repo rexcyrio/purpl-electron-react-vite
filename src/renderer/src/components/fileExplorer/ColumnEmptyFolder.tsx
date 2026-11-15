@@ -1,13 +1,12 @@
 import { useAppDispatch } from "@renderer/store/hooks";
 import { navigateTo } from "@renderer/store/slices/fileExplorerItemsSlice";
-import PropTypes from "prop-types";
-import React, { useCallback } from "react";
+import { useCallback } from "react";
 
-ColumnEmptyFolder.propTypes = {
-  columnIndex: PropTypes.number.isRequired
-};
+interface ColumnEmptyFolderProps {
+  columnIndex: number;
+}
 
-function ColumnEmptyFolder({ columnIndex }): JSX.Element {
+export default function ColumnEmptyFolder({ columnIndex }: ColumnEmptyFolderProps) {
   const dispatch = useAppDispatch();
 
   const handleClick = useCallback(() => {
@@ -37,5 +36,3 @@ function ColumnEmptyFolder({ columnIndex }): JSX.Element {
     </div>
   );
 }
-
-export default React.memo(ColumnEmptyFolder);
