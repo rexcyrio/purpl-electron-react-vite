@@ -1,18 +1,19 @@
-import { useAppSelector } from "@renderer/store/hooks";
+import { useGetDirectoryContentsQuery } from "@renderer/store/redux-toolkit-query/electronIpcApiSlice";
 import type * as CSS from "csstype";
-import PropTypes from "prop-types";
-import React, { useEffect, useRef } from "react";
-import VirtualisedColumn from "./VirtualisedColumn";
-import { selectActiveColumnIndex } from "@renderer/store/selectors/selectColumnIndex";
-import { selectActiveFileExplorerItemIfAny } from "@renderer/store/selectors/selectFileExplorerItem";
+import { useRef } from "react";
+import FileExplorerColumn from "./FileExplorerColumn";
 
-ScrollableColumnDivWrapper.propTypes = {
-  columnIndex: PropTypes.number.isRequired
-};
+interface ScrollableColumnDivWrapperProps {
+  incrementalFullPathWithListOfDrivesSentinel: string;
+}
 
-function ScrollableColumnDivWrapper({ columnIndex }): JSX.Element {
+export default function ScrollableColumnDivWrapper({
+  incrementalFullPathWithListOfDrivesSentinel
+}: ScrollableColumnDivWrapperProps) {
   const divWrapperRef = useRef<HTMLDivElement | null>(null);
+  useGetDirectoryContentsQuery(incrementalFullPathWithListOfDrivesSentinel);
 
+  /*
   const activeColumnIndex = useAppSelector(selectActiveColumnIndex);
 
   const isActiveColumn = columnIndex === activeColumnIndex;
@@ -100,6 +101,7 @@ function ScrollableColumnDivWrapper({ columnIndex }): JSX.Element {
   //   divWrapperRef.current = refElement;
   //   drop(refElement);
   // }
+  */
 
   function getBackgroundColour(): CSS.Property.BackgroundColor {
     return "transparent";
@@ -128,9 +130,9 @@ function ScrollableColumnDivWrapper({ columnIndex }): JSX.Element {
         backgroundColor: getBackgroundColour()
       }}
     >
-      <VirtualisedColumn columnIndex={columnIndex} />
+      <FileExplorerColumn
+        incrementalFullPathWithListOfDrivesSentinel={incrementalFullPathWithListOfDrivesSentinel}
+      />
     </div>
   );
 }
-
-export default React.memo(ScrollableColumnDivWrapper);
