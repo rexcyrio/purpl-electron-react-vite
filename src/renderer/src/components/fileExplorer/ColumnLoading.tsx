@@ -1,7 +1,6 @@
-import React from "react";
-import MemoCircularProgress from "../icons/MemoCircularProgress";
+import CircularProgress from "@mui/material/CircularProgress";
 
-function ColumnLoading(): JSX.Element {
+export default function ColumnLoading() {
   return (
     <div
       style={{
@@ -12,9 +11,7 @@ function ColumnLoading(): JSX.Element {
         justifyContent: "center"
       }}
     >
-      <MemoCircularProgress />
+      <CircularProgress />
     </div>
   );
 }
-
-export default React.memo(ColumnLoading);

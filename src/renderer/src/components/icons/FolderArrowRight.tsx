@@ -1,7 +1,6 @@
 import ArrowRightIcon from "@mui/icons-material/ArrowRight";
-import React from "react";
 
-function MemoArrowRight(): JSX.Element {
+export default function FolderArrowRight() {
   return (
     <ArrowRightIcon
       sx={{
@@ -10,5 +9,3 @@ function MemoArrowRight(): JSX.Element {
     />
   );
 }
-
-export default React.memo(MemoArrowRight);

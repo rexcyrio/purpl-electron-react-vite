@@ -1,7 +1,6 @@
-import React from "react";
 import FolderIcon from "@mui/icons-material/Folder";
 
-function MemoFolderIcon(): JSX.Element {
+export default function FileExplorerFolderIcon() {
   return (
     <FolderIcon
       style={{
@@ -10,5 +9,3 @@ function MemoFolderIcon(): JSX.Element {
     />
   );
 }
-
-export default React.memo(MemoFolderIcon);
