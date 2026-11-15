@@ -1,20 +1,19 @@
-import React, { useCallback, useEffect, useRef } from "react";
+import { useRef } from "react";
 import ScrollableColumnDivWrapper from "./ScrollableColumnDivWrapper";
 import SideScroller from "./SideScroller";
-import { useAppDispatch, useAppSelector } from "../../store/hooks";
-import {
-  downArrow,
-  leftArrow,
-  rightArrow,
-  upArrow
-} from "../../store/slices/fileExplorerItemsSlice";
-import { fillArray } from "../../utilities/fillArray";
+import { generateIncrementalFullPathsWithListOfDrivesSentinel } from "./service/FileExplorerService";
 
-function FileExplorer(): JSX.Element {
-  const dispatch = useAppDispatch();
+interface FileExplorerProps {
+  startingDirectory: string;
+}
+
+export default function FileExplorer({ startingDirectory }: FileExplorerProps) {
   const fileExplorerRef = useRef<HTMLDivElement | null>(null);
-  const numColumns = useAppSelector((state) => state.fileExplorerItems.columns.length);
 
+  const incrementalFullPathsWithListOfDrivesSentinel =
+    generateIncrementalFullPathsWithListOfDrivesSentinel(startingDirectory);
+
+  /*
   const handleKeyDown = useCallback(
     (event: KeyboardEvent) => {
       switch (event.key) {
@@ -49,6 +48,7 @@ function FileExplorer(): JSX.Element {
     document.addEventListener("keydown", handleKeyDown);
     return () => document.removeEventListener("keydown", handleKeyDown);
   }, [handleKeyDown]);
+ */
 
   return (
     <div
@@ -66,8 +66,11 @@ function FileExplorer(): JSX.Element {
           height: "100%"
         }}
       >
-        {fillArray(0, numColumns).map((_, columnIndex) => (
-          <ScrollableColumnDivWrapper key={columnIndex} columnIndex={columnIndex} />
+        {incrementalFullPathsWithListOfDrivesSentinel.map((each) => (
+          <ScrollableColumnDivWrapper
+            key={each}
+            incrementalFullPathWithListOfDrivesSentinel={each}
+          />
         ))}
       </div>
 
@@ -76,5 +79,3 @@ function FileExplorer(): JSX.Element {
     </div>
   );
 }
-
-export default React.memo(FileExplorer);
