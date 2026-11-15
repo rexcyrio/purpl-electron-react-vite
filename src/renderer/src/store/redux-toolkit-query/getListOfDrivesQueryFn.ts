@@ -1,3 +1,5 @@
+import convertLogicalDrivesToFsWinFiles from "./convertLogicalDrivesToFsWinFiles";
+
 export default async function getListOfDrivesQueryFn() {
   try {
     const { status, message, data } = await window.api.getListOfDrives();
@@ -11,7 +13,7 @@ export default async function getListOfDrivesQueryFn() {
       };
     }
 
-    return { data };
+    return { data: convertLogicalDrivesToFsWinFiles(data) };
   } catch (error) {
     return {
       error: {
