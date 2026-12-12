@@ -23,7 +23,7 @@ function createMainWindow() {
     autoHideMenuBar: true,
     ...(process.platform === "linux" ? { icon } : {}),
     webPreferences: {
-      preload: path.join(__dirname, "../preload/index.js"),
+      preload: path.join(__dirname, "../custom-preload/custom-index.js"),
       sandbox: true,
       contextIsolation: true,
       nodeIntegration: false,
