@@ -2,7 +2,7 @@ import { useGetListOfDrivesQuery } from "@renderer/store/redux-toolkit-query/ele
 import VirtualisedColumn from "./VirtualisedColumn";
 
 export default function FileExplorerColumnListOfDrives() {
-  const { data: files } = useGetListOfDrivesQuery(null);
+  const { data: drives = [] } = useGetListOfDrivesQuery(null);
 
-  return files !== undefined && <VirtualisedColumn files={files} />;
+  return <VirtualisedColumn files={drives} />;
 }
