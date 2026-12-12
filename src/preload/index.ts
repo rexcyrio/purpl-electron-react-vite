@@ -1,47 +1,47 @@
 import { contextBridge, ipcRenderer } from "electron";
-import type fswin from "fswin";
-
-interface HttpLikeResponse<T> {
-  status: number;
-  message: string;
-  data: T;
-}
+import { HttpLikeResponseSchema } from "./types";
 
 // NOTE: invoke() = asynchronous + response
 
 export const api = {
-  quitApp: async (): Promise<HttpLikeResponse<boolean>> => {
-    return await ipcRenderer.invoke("QUIT_APP");
+  quitApp: async () => {
+    const result = await ipcRenderer.invoke("QUIT_APP");
+    return HttpLikeResponseSchema.Boolean.parse(result);
   },
-  openFileExplorer: async (folderPath: string): Promise<HttpLikeResponse<boolean>> => {
-    return await ipcRenderer.invoke("OPEN_FILE_EXPLORER", folderPath);
+  openFileExplorer: async (folderPath: string) => {
+    const result = await ipcRenderer.invoke("OPEN_FILE_EXPLORER", folderPath);
+    return HttpLikeResponseSchema.Boolean.parse(result);
   },
-  runQuickLook: async (fullPath: string): Promise<HttpLikeResponse<boolean>> => {
-    return await ipcRenderer.invoke("RUN_QUICK_LOOK", fullPath);
+  runQuickLook: async (fullPath: string) => {
+    const result = await ipcRenderer.invoke("RUN_QUICK_LOOK", fullPath);
+    return HttpLikeResponseSchema.Boolean.parse(result);
   },
   // startDrag: async (fullPath: string): Promise<HttpLikeResponse<boolean>> => {
   //   return await ipcRenderer.invoke("START_DRAG", fullPath);
   // },
-  getStartingDirectory: async (): Promise<HttpLikeResponse<string>> => {
-    return await ipcRenderer.invoke("GET_STARTING_DIRECTORY");
+  getStartingDirectory: async () => {
+    const result = await ipcRenderer.invoke("GET_STARTING_DIRECTORY");
+    return HttpLikeResponseSchema.String.parse(result);
   },
-  getFsWinDirectoryContents: async (
-    folderPath: string
-  ): Promise<HttpLikeResponse<fswin.Find.File[]>> => {
-    // TODO: change channel name
-    return await ipcRenderer.invoke("GET_FS_WIN_DIRECTORY_CONTENTS", folderPath);
+  getDirectoryContents: async (folderPath: string) => {
+    const result = await ipcRenderer.invoke("GET_DIRECTORY_CONTENTS", folderPath);
+    return HttpLikeResponseSchema.Purpl.Files.parse(result);
   },
-  getListOfDrives: async (): Promise<HttpLikeResponse<fswin.LogicalDriveList>> => {
-    return await ipcRenderer.invoke("GET_LIST_OF_DRIVES");
+  getListOfDrives: async () => {
+    const result = await ipcRenderer.invoke("GET_LIST_OF_DRIVES");
+    return HttpLikeResponseSchema.Purpl.ListOfDrives.parse(result);
   },
-  getSmallIcon: async (filePath: string): Promise<HttpLikeResponse<string>> => {
-    return await ipcRenderer.invoke("GET_SMALL_ICON", filePath);
+  getSmallIcon: async (filePath: string) => {
+    const result = await ipcRenderer.invoke("GET_SMALL_ICON", filePath);
+    return HttpLikeResponseSchema.String.parse(result);
   },
-  getLargeIcon: async (filePath: string): Promise<HttpLikeResponse<string>> => {
-    return await ipcRenderer.invoke("GET_LARGE_ICON", filePath);
+  getLargeIcon: async (filePath: string) => {
+    const result = await ipcRenderer.invoke("GET_LARGE_ICON", filePath);
+    return HttpLikeResponseSchema.String.parse(result);
   },
-  createNewFolder: async (folderPath: string): Promise<HttpLikeResponse<boolean>> => {
-    return await ipcRenderer.invoke("CREATE_NEW_FOLDER", folderPath);
+  createNewFolder: async (folderPath: string) => {
+    const result = await ipcRenderer.invoke("CREATE_NEW_FOLDER", folderPath);
+    return HttpLikeResponseSchema.Boolean.parse(result);
   }
 };
 
