@@ -1,6 +1,6 @@
 import { FileExplorerItem } from "@renderer/utilities/FileExplorerItem";
 import FileExplorerFolderIcon from "../icons/FileExplorerFolderIcon";
-import FileExplorerSmallFileIcon from "../icons/FileExplorerSmallFileIcon";
+import FileExplorerFileIconSmall from "../icons/FileExplorerFileIconSmall";
 
 interface VirtualisedRowIconProps {
   type: FileExplorerItem["type"];
@@ -18,7 +18,7 @@ export default function VirtualisedRowIcon({ type, fullPath }: VirtualisedRowIco
       }}
     >
       {type === "file" ? (
-        <FileExplorerSmallFileIcon filePath={fullPath} />
+        <FileExplorerFileIconSmall filePath={fullPath} />
       ) : (
         <FileExplorerFolderIcon />
       )}

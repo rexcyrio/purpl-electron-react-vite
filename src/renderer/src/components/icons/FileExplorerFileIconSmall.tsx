@@ -1,17 +1,16 @@
 import { useGetSmallIconQuery } from "@renderer/store/redux-toolkit-query/electronIpcApiSlice";
 import FileExplorerFileIconInternal from "./FileExplorerFileIconInternal";
 
-interface FileExplorerSmallFileIconProps {
+interface FileExplorerFileIconSmallProps {
   filePath: string;
 }
 
-export default function FileExplorerSmallFileIcon({ filePath }: FileExplorerSmallFileIconProps) {
+export default function FileExplorerFileIconSmall({ filePath }: FileExplorerFileIconSmallProps) {
   const { data } = useGetSmallIconQuery(filePath);
 
   return (
     <FileExplorerFileIconInternal
       data={data}
-      filePath={filePath}
       style={{
         height: "1.25rem",
         width: "1.25rem",

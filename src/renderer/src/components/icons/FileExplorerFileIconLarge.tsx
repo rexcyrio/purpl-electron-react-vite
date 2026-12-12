@@ -1,17 +1,16 @@
 import { useGetLargeIconQuery } from "@renderer/store/redux-toolkit-query/electronIpcApiSlice";
 import FileExplorerFileIconInternal from "./FileExplorerFileIconInternal";
 
-interface FileExplorerLargeFileIconProps {
+interface FileExplorerFileIconLargeProps {
   filePath: string;
 }
 
-export default function FileExplorerLargeFileIcon({ filePath }: FileExplorerLargeFileIconProps) {
+export default function FileExplorerFileIconLarge({ filePath }: FileExplorerFileIconLargeProps) {
   const { data } = useGetLargeIconQuery(filePath);
 
   return (
     <FileExplorerFileIconInternal
       data={data}
-      filePath={filePath}
       style={{ height: "5rem", width: "5rem" }}
     />
   );

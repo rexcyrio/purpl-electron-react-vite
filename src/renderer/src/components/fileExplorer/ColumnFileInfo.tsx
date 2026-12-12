@@ -1,7 +1,7 @@
 import { useAppSelector } from "@renderer/store/hooks";
 import { selectActiveFileExplorerItem } from "@renderer/store/selectors/selectFileExplorerItem";
 import { FileExplorerItem } from "@renderer/utilities/FileExplorerItem";
-import FileExplorerLargeFileIcon from "../icons/FileExplorerLargeFileIcon";
+import FileExplorerFileIconLarge from "../icons/FileExplorerFileIconLarge";
 
 const ATTRIBUTE_NAMES = [
   "Size",
@@ -37,7 +37,7 @@ export default function ColumnFileInfo() {
             gap: "1rem"
           }}
         >
-          <FileExplorerLargeFileIcon filePath={self.fullPath} />
+          <FileExplorerFileIconLarge filePath={self.fullPath} />
           <div
             style={{
               padding: "0 1rem",
