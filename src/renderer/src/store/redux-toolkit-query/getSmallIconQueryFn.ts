@@ -1,3 +1,5 @@
+import * as z from "zod";
+
 export default async function getSmallIconQueryFn(filePath: string) {
   try {
     const { status, message, data } = await window.api.getSmallIcon(filePath);
@@ -13,6 +15,15 @@ export default async function getSmallIconQueryFn(filePath: string) {
 
     return { data };
   } catch (error) {
+    if (error instanceof z.ZodError) {
+      return {
+        error: {
+          status: -1,
+          message: error.issues
+        }
+      };
+    }
+
     return {
       error: {
         status: -1,
