@@ -1,3 +1,4 @@
+import { AssertionError } from "@renderer/utilities/assertion";
 import { Purpl } from "src/preload/types";
 
 const WINDOWS_PATH_SEPARATOR = "\\";
@@ -42,4 +43,47 @@ export function isListOfDrivesSentinel(incrementalFullPath: string) {
  */
 export function sortByFoldersFirst(files: readonly Purpl.File[]) {
   return [...files].sort((a, b) => (a.isDirectory ? -1 : 1));
+}
+
+function getActiveZeroBasedIndex(
+  pathComponents: string[],
+  mappingFilenameToZeroBasedIndex: Record<string, number>
+) {
+  const lastPathComponent = pathComponents[pathComponents.length - 1];
+
+  if (lastPathComponent === "") {
+    throw new AssertionError();
+  }
+
+  if (!Object.hasOwn(mappingFilenameToZeroBasedIndex, lastPathComponent)) {
+    throw new AssertionError();
+  }
+
+  const zeroBasedIndex = mappingFilenameToZeroBasedIndex[lastPathComponent];
+
+  return zeroBasedIndex;
+}
+
+function computeNewActiveFullPath(pathComponents: readonly string[], newFilename: string) {
+  const pathComponentsCopy = [...pathComponents];
+
+  pathComponentsCopy[pathComponentsCopy.length - 1] = newFilename;
+  const newFullPath = pathComponentsCopy.join(WINDOWS_PATH_SEPARATOR);
+
+  return newFullPath;
+}
+
+export function getNewActiveFullPathAfterArrowUp(
+  files: Purpl.File[],
+  fileExplorerActiveFullPath: string,
+  mappingFilenameToZeroBasedIndex: Record<string, number>
+) {
+  const pathComponents = fileExplorerActiveFullPath.split(WINDOWS_PATH_SEPARATOR);
+  const zeroBasedIndex = getActiveZeroBasedIndex(pathComponents, mappingFilenameToZeroBasedIndex);
+
+  const newZeroBasedIndex = zeroBasedIndex - 1;
+  const newActiveFilename = files[newZeroBasedIndex].longName;
+  const newActiveFullPath = computeNewActiveFullPath(pathComponents, newActiveFilename);
+
+  return newActiveFullPath;
 }

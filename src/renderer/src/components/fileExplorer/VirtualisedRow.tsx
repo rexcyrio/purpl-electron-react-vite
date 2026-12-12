@@ -1,27 +1,47 @@
-import { useAppDispatch, useAppSelector } from "@renderer/store/hooks";
-import {
-  selectActiveFileExplorerItemIfAny,
-  selectFileExplorerItem,
-  selectSelectedFileExplorerItemInColumnIfAny
-} from "@renderer/store/selectors/selectFileExplorerItem";
-import { navigateTo } from "@renderer/store/slices/fileExplorerItemsSlice";
 import type * as CSS from "csstype";
-import React, { useCallback, useEffect, useRef } from "react";
+import { type RowComponentProps } from "react-window";
+import { Purpl } from "src/preload/types";
 import FolderArrowRight from "../icons/FolderArrowRight";
 import VirtualisedRowDisplayName from "./VirtualisedRowDisplayName";
 import VirtualisedRowIcon from "./VirtualisedRowIcon";
 
-interface VirtualisedRowProps {
-  data: number;
-  index: number;
-  style: React.CSSProperties;
-}
-
 export default function VirtualisedRow({
-  data: columnIndex,
-  index: rowIndex,
+  ariaAttributes,
+  index,
+  files,
   style
-}: VirtualisedRowProps) {
+}: RowComponentProps<{ files: Purpl.File[] }>) {
+  const self = files[index];
+
+  return (
+    <div
+      title={self.longName}
+      style={{
+        ...style,
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "space-between"
+      }}
+      {...ariaAttributes}
+    >
+      <div
+        style={{
+          width: "calc(100% - 1.75rem)",
+          display: "flex",
+          alignItems: "center"
+          // opacity: isDragging ? 0.4 : 1
+        }}
+      >
+        {self.fullPath !== undefined && (
+          <VirtualisedRowIcon isDirectory={self.isDirectory} fullPath={self.fullPath} />
+        )}
+        <VirtualisedRowDisplayName displayName={self.longName} isActive={false /* FIXME: */} />
+      </div>
+      {self.isDirectory && <FolderArrowRight />}
+    </div>
+  );
+
+  /*
   const dispatch = useAppDispatch();
   const virtualisedRowRef = useRef<HTMLDivElement | null>(null);
 
@@ -116,6 +136,7 @@ export default function VirtualisedRow({
   const handleClick = useCallback(() => {
     dispatch(navigateTo(columnIndex, rowIndex));
   }, [dispatch, columnIndex, rowIndex]);
+  */
 
   return (
     <div

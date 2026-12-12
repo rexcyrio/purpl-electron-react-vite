@@ -5,6 +5,7 @@ import fileExplorerItemsReducer from "./slices/fileExplorerItemsSlice";
 import isDraggingReducer from "./slices/isDraggingSlice";
 import isReadyReducer from "./slices/isReadySlice";
 import quickLookReducer from "./slices/quickLookSlice";
+import fileExplorerActiveFullPathReducer from "./slices/fileExplorerActiveFullPathSlice";
 
 export const store = configureStore({
   reducer: {
@@ -13,6 +14,7 @@ export const store = configureStore({
     // quickLook: quickLookReducer,
     errorSnackbar: errorSnackbarReducer,
     // fileExplorerItems: fileExplorerItemsReducer,
+    fileExplorerActiveFullPath: fileExplorerActiveFullPathReducer,
     [electronIpcApi.reducerPath]: electronIpcApi.reducer
   },
   middleware: (getDefaultMiddleware) => getDefaultMiddleware().concat(electronIpcApi.middleware)

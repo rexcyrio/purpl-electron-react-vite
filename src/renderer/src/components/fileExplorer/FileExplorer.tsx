@@ -1,4 +1,6 @@
-import { useRef } from "react";
+import { useAppDispatch } from "@renderer/store/hooks";
+import { setFileExplorerActiveFullPath } from "@renderer/store/slices/fileExplorerActiveFullPathSlice";
+import { useEffect, useRef } from "react";
 import ScrollableColumnDivWrapper from "./ScrollableColumnDivWrapper";
 import SideScroller from "./SideScroller";
 import { generateIncrementalFullPathsWithListOfDrivesSentinel } from "./service/FileExplorerService";
@@ -8,47 +10,15 @@ interface FileExplorerProps {
 }
 
 export default function FileExplorer({ startingDirectory }: FileExplorerProps) {
+  const dispatch = useAppDispatch();
   const fileExplorerRef = useRef<HTMLDivElement | null>(null);
 
   const incrementalFullPathsWithListOfDrivesSentinel =
     generateIncrementalFullPathsWithListOfDrivesSentinel(startingDirectory);
 
-  /*
-  const handleKeyDown = useCallback(
-    (event: KeyboardEvent) => {
-      switch (event.key) {
-        case "ArrowUp":
-          event.preventDefault();
-          dispatch(upArrow());
-          break;
-
-        case "ArrowDown":
-          event.preventDefault();
-          dispatch(downArrow());
-          break;
-
-        case "ArrowLeft":
-          event.preventDefault();
-          dispatch(leftArrow());
-          break;
-
-        case "ArrowRight":
-          event.preventDefault();
-          dispatch(rightArrow());
-          break;
-
-        default:
-          break;
-      }
-    },
-    [dispatch]
-  );
-
   useEffect(() => {
-    document.addEventListener("keydown", handleKeyDown);
-    return () => document.removeEventListener("keydown", handleKeyDown);
-  }, [handleKeyDown]);
- */
+    dispatch(setFileExplorerActiveFullPath(startingDirectory));
+  }, []);
 
   return (
     <div

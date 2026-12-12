@@ -1,31 +1,81 @@
-import PropTypes from "prop-types";
-import React, { useCallback, useEffect, useRef } from "react";
-import AutoSizer from "react-virtualized-auto-sizer";
-import { FixedSizeList } from "react-window";
-import { useAppSelector } from "../../store/hooks";
-import {
-  SPECIAL_FILE_EXPLORER_ITEM_BLANK,
-  SPECIAL_FILE_EXPLORER_ITEM_FILE_DETAILS,
-  SPECIAL_FILE_EXPLORER_ITEM_LOADING
-} from "../../utilities/common";
-import ColumnBlank from "./ColumnBlank";
-import ColumnEmptyFolder from "./ColumnEmptyFolder";
-import ColumnFileInfo from "./ColumnFileInfo";
-import ColumnLoading from "./ColumnLoading";
+import { AssertionError } from "@renderer/utilities/assertion";
+import { useCallback, useEffect, useMemo } from "react";
+import { List } from "react-window";
+import { Purpl } from "src/preload/types";
+import { useAppDispatch, useAppSelector } from "../../store/hooks";
 import VirtualisedRow from "./VirtualisedRow";
-import { isFirstFileExplorerItemInColumnEqualTo } from "@renderer/utilities/isFirstFileExplorerItemInColumnEqualTo";
-import { selectColumn } from "@renderer/store/selectors/selectColumn";
-import { selectActiveColumnIndex } from "@renderer/store/selectors/selectColumnIndex";
-import { selectRowIndexElseNegativeOne } from "@renderer/store/selectors/selectRowIndex";
+import { setFileExplorerActiveFullPath } from "@renderer/store/slices/fileExplorerActiveFullPathSlice";
 
 const rem = 16;
 const VIRTUALISED_ROW_PADDING = 5;
 
-VirtualisedColumn.propTypes = {
-  columnIndex: PropTypes.number.isRequired
-};
+interface VirtualisedColumnProps {
+  /** already sorted by parent component */
+  files: Purpl.File[];
+}
 
-function VirtualisedColumn({ columnIndex }): JSX.Element {
+export default function VirtualisedColumn({ files }: VirtualisedColumnProps) {
+  const dispatch = useAppDispatch()
+  const fileExplorerActiveFullPath = useAppSelector((state) => state.fileExplorerActiveFullPath);
+
+  const mappingFilenameToZeroBasedIndex = useMemo(() => {
+    const mapping: Record<string, number> = {};
+
+    for (const [index, file] of files.entries()) {
+      mapping[file.longName] = index;
+    }
+
+    return mapping;
+  }, [files]);
+
+  const handleArrowUp = useCallback(() => {
+    // TODO:
+   dispatch(setFileExplorerActiveFullPath())
+
+  }, [mappingFilenameToZeroBasedIndex]);
+
+  const handleKeyDown = useCallback((event: KeyboardEvent) => {
+    switch (event.key) {
+      case "ArrowUp":
+        event.preventDefault();
+        dispatch(upArrow());
+        break;
+
+      case "ArrowDown":
+        event.preventDefault();
+        dispatch(downArrow());
+        break;
+
+      case "ArrowLeft":
+        event.preventDefault();
+        dispatch(leftArrow());
+        break;
+
+      case "ArrowRight":
+        event.preventDefault();
+        dispatch(rightArrow());
+        break;
+
+      default:
+        break;
+    }
+  }, []);
+
+  useEffect(() => {
+    document.addEventListener("keydown", handleKeyDown);
+    return () => document.removeEventListener("keydown", handleKeyDown);
+  }, [handleKeyDown]);
+
+  return (
+    <List
+      rowComponent={VirtualisedRow}
+      rowCount={files.length}
+      rowHeight={25}
+      rowProps={{ files }}
+    />
+  );
+
+  /*
   const fixedSizeListRef = useRef<FixedSizeList | null>(null);
 
   const column = useAppSelector((state) => selectColumn(state, columnIndex));
@@ -99,6 +149,5 @@ function VirtualisedColumn({ columnIndex }): JSX.Element {
       </AutoSizer>
     );
   }
+  */
 }
-
-export default React.memo(VirtualisedColumn);
