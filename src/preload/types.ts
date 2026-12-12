@@ -6,6 +6,7 @@ import * as z from "zod";
 
 export const PurplSchema = {
   File: z.object({
+    fullPath: z.string(),
     longName: z.string(),
     shortName: z.string(),
     creationTime: z.string(),
