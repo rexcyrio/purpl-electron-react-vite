@@ -1,8 +1,6 @@
-import convertFsWinDatesToDatetimeString from "./convertFsWinDatesToDatetimeString";
-
 export default async function getDirectoryContentsQueryFn(folderPath: string) {
   try {
-    const { status, message, data } = await window.api.getFsWinDirectoryContents(folderPath);
+    const { status, message, data } = await window.api.getDirectoryContents(folderPath);
 
     if (status !== 200) {
       return {
@@ -13,7 +11,7 @@ export default async function getDirectoryContentsQueryFn(folderPath: string) {
       };
     }
 
-    return { data: convertFsWinDatesToDatetimeString(data) };
+    return { data };
   } catch (error) {
     return {
       error: {
