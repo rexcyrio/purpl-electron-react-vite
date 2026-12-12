@@ -1,5 +1,5 @@
 import * as z from "zod";
-import convertLogicalDrivesToFsWinFiles from "./convertLogicalDrivesToFsWinFiles";
+import convertListOfDrivesToFiles from "./convertListOfDrivesToFiles";
 
 export default async function getListOfDrivesQueryFn() {
   try {
@@ -14,7 +14,7 @@ export default async function getListOfDrivesQueryFn() {
       };
     }
 
-    return { data: convertLogicalDrivesToFsWinFiles(data) };
+    return { data: convertListOfDrivesToFiles(data) };
   } catch (error) {
     if (error instanceof z.ZodError) {
       return {
