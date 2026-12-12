@@ -1,13 +1,12 @@
-import { FileExplorerItem } from "@renderer/utilities/FileExplorerItem";
-import FileExplorerFolderIcon from "../icons/FileExplorerFolderIcon";
 import FileExplorerFileIconSmall from "../icons/FileExplorerFileIconSmall";
+import FileExplorerFolderIcon from "../icons/FileExplorerFolderIcon";
 
 interface VirtualisedRowIconProps {
-  type: FileExplorerItem["type"];
+  isDirectory: boolean;
   fullPath: string;
 }
 
-export default function VirtualisedRowIcon({ type, fullPath }: VirtualisedRowIconProps) {
+export default function VirtualisedRowIcon({ isDirectory, fullPath }: VirtualisedRowIconProps) {
   return (
     <div
       style={{
@@ -17,11 +16,7 @@ export default function VirtualisedRowIcon({ type, fullPath }: VirtualisedRowIco
         marginLeft: "0.25rem"
       }}
     >
-      {type === "file" ? (
-        <FileExplorerFileIconSmall filePath={fullPath} />
-      ) : (
-        <FileExplorerFolderIcon />
-      )}
+      {isDirectory ? <FileExplorerFolderIcon /> : <FileExplorerFileIconSmall filePath={fullPath} />}
     </div>
   );
 }
