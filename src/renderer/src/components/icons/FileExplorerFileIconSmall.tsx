@@ -11,6 +11,7 @@ export default function FileExplorerFileIconSmall({ filePath }: FileExplorerFile
   return (
     <FileExplorerFileIconInternal
       data={data}
+      filePath={filePath}
       style={{
         height: "1.25rem",
         width: "1.25rem",
