@@ -14,7 +14,7 @@ export default function FileExplorerColumn({
   return (
     <>
       {isListOfDrivesSentinel(incrementalFullPathWithListOfDrivesSentinel) ? (
-        <FileExplorerColumnListOfDrives />
+        <FileExplorerColumnListOfDrives columnIndex={columnIndex} />
       ) : (
         <FileExplorerColumnNormal
           incrementalFullPath={incrementalFullPathWithListOfDrivesSentinel}
