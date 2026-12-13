@@ -84,14 +84,6 @@ async function installDeveloperExtensions() {
   MAIN_WINDOW.webContents.openDevTools();
 }
 
-async function sleep(ms: number) {
-  return new Promise<void>((resolve, reject) => {
-    setTimeout(() => {
-      resolve();
-    }, ms);
-  });
-}
-
 // fix cursor disappearing on text input fields
 app.disableHardwareAcceleration();
 
