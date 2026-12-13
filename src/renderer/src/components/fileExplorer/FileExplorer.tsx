@@ -18,7 +18,7 @@ export default function FileExplorer({ startingDirectory }: FileExplorerProps) {
 
   useEffect(() => {
     dispatch(setFileExplorerActiveFullPath(startingDirectory));
-  }, []);
+  }, [dispatch, startingDirectory]);
 
   return (
     <div

@@ -1,4 +1,4 @@
-import * as z from "zod";
+import z from "zod";
 import convertListOfDrivesToFiles from "./convertListOfDrivesToFiles";
 
 export default async function getListOfDrivesQueryFn() {
