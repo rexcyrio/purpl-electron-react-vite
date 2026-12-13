@@ -98,12 +98,21 @@ export default function VirtualisedColumn({ files, columnIndex }: VirtualisedCol
     return () => {};
   }, [handleKeyDown, isActiveColumnValue]);
 
+  const rowProps = useMemo(
+    () => ({
+      files,
+      columnIndex,
+      isActiveColumn: isActiveColumnValue
+    }),
+    [columnIndex, files, isActiveColumnValue]
+  );
+
   return (
     <List
       rowComponent={VirtualisedRow}
       rowCount={files.length}
       rowHeight={25}
-      rowProps={{ files, columnIndex, isActiveColumn: isActiveColumnValue }}
+      rowProps={rowProps}
     />
   );
 
