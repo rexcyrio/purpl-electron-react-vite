@@ -4,10 +4,12 @@ import { isListOfDrivesSentinel } from "./service/FileExplorerService";
 
 interface FileExplorerColumnProps {
   incrementalFullPathWithListOfDrivesSentinel: string;
+  columnIndex: number;
 }
 
 export default function FileExplorerColumn({
-  incrementalFullPathWithListOfDrivesSentinel
+  incrementalFullPathWithListOfDrivesSentinel,
+  columnIndex
 }: FileExplorerColumnProps) {
   return (
     <>
@@ -16,6 +18,7 @@ export default function FileExplorerColumn({
       ) : (
         <FileExplorerColumnNormal
           incrementalFullPath={incrementalFullPathWithListOfDrivesSentinel}
+          columnIndex={columnIndex}
         />
       )}
     </>

@@ -5,10 +5,12 @@ import FileExplorerColumn from "./FileExplorerColumn";
 
 interface ScrollableColumnDivWrapperProps {
   incrementalFullPathWithListOfDrivesSentinel: string;
+  columnIndex: number;
 }
 
 export default function ScrollableColumnDivWrapper({
-  incrementalFullPathWithListOfDrivesSentinel
+  incrementalFullPathWithListOfDrivesSentinel,
+  columnIndex
 }: ScrollableColumnDivWrapperProps) {
   const divWrapperRef = useRef<HTMLDivElement | null>(null);
   useGetDirectoryContentsQuery(incrementalFullPathWithListOfDrivesSentinel);
@@ -132,6 +134,7 @@ export default function ScrollableColumnDivWrapper({
     >
       <FileExplorerColumn
         incrementalFullPathWithListOfDrivesSentinel={incrementalFullPathWithListOfDrivesSentinel}
+        columnIndex={columnIndex}
       />
     </div>
   );

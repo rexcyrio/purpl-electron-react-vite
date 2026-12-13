@@ -36,10 +36,11 @@ export default function FileExplorer({ startingDirectory }: FileExplorerProps) {
           height: "100%"
         }}
       >
-        {incrementalFullPathsWithListOfDrivesSentinel.map((each) => (
+        {incrementalFullPathsWithListOfDrivesSentinel.map((each, columnIndex) => (
           <ScrollableColumnDivWrapper
             key={each}
             incrementalFullPathWithListOfDrivesSentinel={each}
+            columnIndex={columnIndex}
           />
         ))}
       </div>
