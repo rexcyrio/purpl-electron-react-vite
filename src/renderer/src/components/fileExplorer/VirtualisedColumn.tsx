@@ -1,10 +1,14 @@
-import { AssertionError } from "@renderer/utilities/assertion";
+import { setFileExplorerActiveFullPath } from "@renderer/store/slices/fileExplorerActiveFullPathSlice";
 import { useCallback, useEffect, useMemo } from "react";
 import { List } from "react-window";
 import { Purpl } from "src/preload/types";
 import { useAppDispatch, useAppSelector } from "../../store/hooks";
 import VirtualisedRow from "./VirtualisedRow";
-import { setFileExplorerActiveFullPath } from "@renderer/store/slices/fileExplorerActiveFullPathSlice";
+import {
+  getNewActiveFullPathAfterArrowDown,
+  getNewActiveFullPathAfterArrowUp,
+  isActiveColumn
+} from "./service/FileExplorerService";
 
 const rem = 16;
 const VIRTUALISED_ROW_PADDING = 5;
@@ -12,10 +16,11 @@ const VIRTUALISED_ROW_PADDING = 5;
 interface VirtualisedColumnProps {
   /** already sorted by parent component */
   files: Purpl.File[];
+  columnIndex: number;
 }
 
-export default function VirtualisedColumn({ files }: VirtualisedColumnProps) {
-  const dispatch = useAppDispatch()
+export default function VirtualisedColumn({ files, columnIndex }: VirtualisedColumnProps) {
+  const dispatch = useAppDispatch();
   const fileExplorerActiveFullPath = useAppSelector((state) => state.fileExplorerActiveFullPath);
 
   const mappingFilenameToZeroBasedIndex = useMemo(() => {
@@ -28,50 +33,77 @@ export default function VirtualisedColumn({ files }: VirtualisedColumnProps) {
     return mapping;
   }, [files]);
 
+  const isActiveColumnValue = useMemo(
+    () => isActiveColumn(fileExplorerActiveFullPath, columnIndex),
+    [columnIndex, fileExplorerActiveFullPath]
+  );
+
   const handleArrowUp = useCallback(() => {
-    // TODO:
-   dispatch(setFileExplorerActiveFullPath())
+    const newActiveFullPath = getNewActiveFullPathAfterArrowUp(
+      files,
+      fileExplorerActiveFullPath,
+      mappingFilenameToZeroBasedIndex
+    );
+    dispatch(setFileExplorerActiveFullPath(newActiveFullPath));
+  }, [dispatch, fileExplorerActiveFullPath, files, mappingFilenameToZeroBasedIndex]);
 
-  }, [mappingFilenameToZeroBasedIndex]);
+  const handleArrowDown = useCallback(() => {
+    const newActiveFullPath = getNewActiveFullPathAfterArrowDown(
+      files,
+      fileExplorerActiveFullPath,
+      mappingFilenameToZeroBasedIndex
+    );
+    dispatch(setFileExplorerActiveFullPath(newActiveFullPath));
+  }, [dispatch, fileExplorerActiveFullPath, files, mappingFilenameToZeroBasedIndex]);
 
-  const handleKeyDown = useCallback((event: KeyboardEvent) => {
-    switch (event.key) {
-      case "ArrowUp":
-        event.preventDefault();
-        dispatch(upArrow());
-        break;
+  const handleKeyDown = useCallback(
+    (event: KeyboardEvent) => {
+      switch (event.key) {
+        case "ArrowUp":
+          event.preventDefault();
+          handleArrowUp();
+          break;
 
-      case "ArrowDown":
-        event.preventDefault();
-        dispatch(downArrow());
-        break;
+        case "ArrowDown":
+          event.preventDefault();
+          handleArrowDown();
+          break;
 
-      case "ArrowLeft":
-        event.preventDefault();
-        dispatch(leftArrow());
-        break;
+        // case "ArrowLeft":
+        //   event.preventDefault();
+        //   dispatch(leftArrow());
+        //   break;
 
-      case "ArrowRight":
-        event.preventDefault();
-        dispatch(rightArrow());
-        break;
+        // case "ArrowRight":
+        //   event.preventDefault();
+        //   dispatch(rightArrow());
+        //   break;
 
-      default:
-        break;
-    }
-  }, []);
+        default:
+          break;
+      }
+    },
+    [handleArrowDown, handleArrowUp]
+  );
 
   useEffect(() => {
-    document.addEventListener("keydown", handleKeyDown);
-    return () => document.removeEventListener("keydown", handleKeyDown);
-  }, [handleKeyDown]);
+    if (isActiveColumnValue) {
+      // only 1 active column handles the arrow key navigation
+
+      document.addEventListener("keydown", handleKeyDown);
+      return () => document.removeEventListener("keydown", handleKeyDown);
+    }
+
+    // empty function to suppress typescript warnings
+    return () => {};
+  }, [handleKeyDown, isActiveColumnValue]);
 
   return (
     <List
       rowComponent={VirtualisedRow}
       rowCount={files.length}
       rowHeight={25}
-      rowProps={{ files }}
+      rowProps={{ files, columnIndex, isActiveColumn: isActiveColumnValue }}
     />
   );
 

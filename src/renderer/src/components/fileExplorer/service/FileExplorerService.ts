@@ -87,3 +87,49 @@ export function getNewActiveFullPathAfterArrowUp(
 
   return newActiveFullPath;
 }
+
+export function getNewActiveFullPathAfterArrowDown(
+  files: Purpl.File[],
+  fileExplorerActiveFullPath: string,
+  mappingFilenameToZeroBasedIndex: Record<string, number>
+) {
+  const pathComponents = fileExplorerActiveFullPath.split(WINDOWS_PATH_SEPARATOR);
+  const zeroBasedIndex = getActiveZeroBasedIndex(pathComponents, mappingFilenameToZeroBasedIndex);
+
+  const newZeroBasedIndex = zeroBasedIndex + 1;
+  const newActiveFilename = files[newZeroBasedIndex].longName;
+  const newActiveFullPath = computeNewActiveFullPath(pathComponents, newActiveFilename);
+
+  return newActiveFullPath;
+}
+
+export function isActiveAncestorRow(
+  self: Purpl.File,
+  fileExplorerActiveFullPath: string,
+  columnIndex: number,
+  isActiveColumn: boolean
+) {
+  const pathComponents = fileExplorerActiveFullPath.split(WINDOWS_PATH_SEPARATOR);
+  const activeInColumn = pathComponents[columnIndex];
+
+  return self.longName === activeInColumn && !isActiveColumn;
+}
+
+export function isActiveRow(
+  self: Purpl.File,
+  fileExplorerActiveFullPath: string,
+  columnIndex: number,
+  isActiveColumn: boolean
+) {
+  const pathComponents = fileExplorerActiveFullPath.split(WINDOWS_PATH_SEPARATOR);
+  const activeInColumn = pathComponents[columnIndex];
+
+  return self.longName === activeInColumn && isActiveColumn;
+}
+
+export function isActiveColumn(fileExplorerActiveFullPath: string, columnIndex: number) {
+  const pathComponents = fileExplorerActiveFullPath.split(WINDOWS_PATH_SEPARATOR);
+  const isActiveColumn = columnIndex === pathComponents.length - 1;
+
+  return isActiveColumn;
+}

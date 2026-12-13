@@ -1,7 +1,10 @@
+import { useAppSelector } from "@renderer/store/hooks";
 import type * as CSS from "csstype";
+import { useMemo } from "react";
 import { type RowComponentProps } from "react-window";
 import { Purpl } from "src/preload/types";
 import FolderArrowRight from "../icons/FolderArrowRight";
+import { isActiveAncestorRow, isActiveRow } from "./service/FileExplorerService";
 import VirtualisedRowDisplayName from "./VirtualisedRowDisplayName";
 import VirtualisedRowIcon from "./VirtualisedRowIcon";
 
@@ -9,9 +12,26 @@ export default function VirtualisedRow({
   ariaAttributes,
   index,
   files,
+  columnIndex,
+  isActiveColumn,
   style
-}: RowComponentProps<{ files: Purpl.File[] }>) {
+}: RowComponentProps<{
+  files: Purpl.File[];
+  columnIndex: number;
+  isActiveColumn: boolean;
+}>) {
   const self = files[index];
+  const fileExplorerActiveFullPath = useAppSelector((state) => state.fileExplorerActiveFullPath);
+
+  const isActive = useMemo(
+    () => isActiveRow(self, fileExplorerActiveFullPath, columnIndex, isActiveColumn),
+    [columnIndex, fileExplorerActiveFullPath, isActiveColumn, self]
+  );
+
+  const isActiveAncestor = useMemo(
+    () => isActiveAncestorRow(self, fileExplorerActiveFullPath, columnIndex, isActiveColumn),
+    [columnIndex, fileExplorerActiveFullPath, isActiveColumn, self]
+  );
 
   return (
     <div
@@ -20,7 +40,8 @@ export default function VirtualisedRow({
         ...style,
         display: "flex",
         alignItems: "center",
-        justifyContent: "space-between"
+        justifyContent: "space-between",
+        backgroundColor: getBackgroundColour(isActive, isActiveAncestor)
       }}
       {...ariaAttributes}
     >
@@ -35,7 +56,7 @@ export default function VirtualisedRow({
         {self.fullPath !== undefined && (
           <VirtualisedRowIcon isDirectory={self.isDirectory} fullPath={self.fullPath} />
         )}
-        <VirtualisedRowDisplayName displayName={self.longName} isActive={false /* FIXME: */} />
+        <VirtualisedRowDisplayName displayName={self.longName} isActive={isActive} />
       </div>
       {self.isDirectory && <FolderArrowRight />}
     </div>
@@ -170,12 +191,15 @@ export default function VirtualisedRow({
   );
 }
 
-function getBackgroundColour(isActive: boolean, isSelected: boolean): CSS.Property.BackgroundColor {
+function getBackgroundColour(
+  isActive: boolean,
+  isActiveAncestor: boolean
+): CSS.Property.BackgroundColor {
   if (isActive) {
     return "#0068d9";
   }
 
-  if (isSelected) {
+  if (isActiveAncestor) {
     return "#dcdcdc";
   } else {
     return "transparent";

@@ -1,6 +1,6 @@
-import { useAppDispatch } from "@renderer/store/hooks";
+import { useAppDispatch, useAppSelector } from "@renderer/store/hooks";
 import { setFileExplorerActiveFullPath } from "@renderer/store/slices/fileExplorerActiveFullPathSlice";
-import { useEffect, useRef } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import ScrollableColumnDivWrapper from "./ScrollableColumnDivWrapper";
 import SideScroller from "./SideScroller";
 import { generateIncrementalFullPathsWithListOfDrivesSentinel } from "./service/FileExplorerService";
@@ -12,9 +12,12 @@ interface FileExplorerProps {
 export default function FileExplorer({ startingDirectory }: FileExplorerProps) {
   const dispatch = useAppDispatch();
   const fileExplorerRef = useRef<HTMLDivElement | null>(null);
+  const fileExplorerActiveFullPath = useAppSelector((state) => state.fileExplorerActiveFullPath);
 
-  const incrementalFullPathsWithListOfDrivesSentinel =
-    generateIncrementalFullPathsWithListOfDrivesSentinel(startingDirectory);
+  const incrementalFullPathsWithListOfDrivesSentinel = useMemo(
+    () => generateIncrementalFullPathsWithListOfDrivesSentinel(fileExplorerActiveFullPath),
+    [fileExplorerActiveFullPath]
+  );
 
   useEffect(() => {
     dispatch(setFileExplorerActiveFullPath(startingDirectory));
