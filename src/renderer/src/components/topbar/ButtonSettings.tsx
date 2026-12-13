@@ -5,12 +5,10 @@ import Dialog from "@mui/material/Dialog";
 import DialogTitle from "@mui/material/DialogTitle";
 import IconButton from "@mui/material/IconButton";
 import Tooltip from "@mui/material/Tooltip";
-import { useAppDispatch } from "@renderer/store/hooks";
 import { useCallback, useState } from "react";
 import ButtonWrapper from "./ButtonWrapper";
 
 export default function ButtonSettings() {
-  const dispatch = useAppDispatch();
   const [open, setOpen] = useState(false);
 
   const handleOpen = useCallback(() => {
