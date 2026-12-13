@@ -1,3 +1,5 @@
+import { Purpl } from "src/preload/types";
+
 const WINDOWS_PATH_SEPARATOR = "\\";
 const LIST_OF_DRIVES = "__LIST_OF_DRIVES__";
 
@@ -31,4 +33,13 @@ export function generateIncrementalFullPathsWithListOfDrivesSentinel(fullPath: s
 
 export function isListOfDrivesSentinel(incrementalFullPath: string) {
   return incrementalFullPath === LIST_OF_DRIVES;
+}
+
+/**
+ *
+ * @param files
+ * @returns A new sorted array
+ */
+export function sortByFoldersFirst(files: readonly Purpl.File[]) {
+  return [...files].sort((a, b) => (a.isDirectory ? -1 : 1));
 }
