@@ -6,6 +6,7 @@ import { useAppDispatch, useAppSelector } from "../../store/hooks";
 import VirtualisedRow from "./VirtualisedRow";
 import {
   getNewActiveFullPathAfterArrowDown,
+  getNewActiveFullPathAfterArrowLeft,
   getNewActiveFullPathAfterArrowUp,
   isActiveColumn
 } from "./service/FileExplorerService";
@@ -56,6 +57,11 @@ export default function VirtualisedColumn({ files, columnIndex }: VirtualisedCol
     dispatch(setFileExplorerActiveFullPath(newActiveFullPath));
   }, [dispatch, fileExplorerActiveFullPath, files, mappingFilenameToZeroBasedIndex]);
 
+  const handleArrowLeft = useCallback(() => {
+    const newActiveFullPath = getNewActiveFullPathAfterArrowLeft(fileExplorerActiveFullPath);
+    dispatch(setFileExplorerActiveFullPath(newActiveFullPath));
+  }, [dispatch, fileExplorerActiveFullPath]);
+
   const handleKeyDown = useCallback(
     (event: KeyboardEvent) => {
       switch (event.key) {
@@ -69,10 +75,10 @@ export default function VirtualisedColumn({ files, columnIndex }: VirtualisedCol
           handleArrowDown();
           break;
 
-        // case "ArrowLeft":
-        //   event.preventDefault();
-        //   dispatch(leftArrow());
-        //   break;
+        case "ArrowLeft":
+          event.preventDefault();
+          handleArrowLeft();
+          break;
 
         // case "ArrowRight":
         //   event.preventDefault();
@@ -83,7 +89,7 @@ export default function VirtualisedColumn({ files, columnIndex }: VirtualisedCol
           break;
       }
     },
-    [handleArrowDown, handleArrowUp]
+    [handleArrowDown, handleArrowLeft, handleArrowUp]
   );
 
   useEffect(() => {

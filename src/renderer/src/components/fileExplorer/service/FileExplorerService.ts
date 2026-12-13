@@ -103,6 +103,14 @@ export function getNewActiveFullPathAfterArrowDown(
   return newActiveFullPath;
 }
 
+export function getNewActiveFullPathAfterArrowLeft(fileExplorerActiveFullPath: string) {
+  const pathComponents = fileExplorerActiveFullPath.split(WINDOWS_PATH_SEPARATOR);
+  pathComponents.pop();
+  const newActiveFullPath = pathComponents.join(WINDOWS_PATH_SEPARATOR);
+
+  return newActiveFullPath;
+}
+
 export function isActiveAncestorRow(
   self: Purpl.File,
   fileExplorerActiveFullPath: string,
