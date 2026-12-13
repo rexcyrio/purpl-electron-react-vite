@@ -42,7 +42,18 @@ export function isListOfDrivesSentinel(incrementalFullPath: string) {
  * @returns A new sorted array
  */
 export function sortByFoldersFirst(files: readonly Purpl.File[]) {
-  return [...files].sort((a, b) => (a.isDirectory ? -1 : 1));
+  const folderItems: Purpl.File[] = [];
+  const fileItems: Purpl.File[] = [];
+
+  for (const file of files) {
+    if (file.isDirectory) {
+      folderItems.push(file);
+    } else {
+      fileItems.push(file);
+    }
+  }
+
+  return [...folderItems, ...fileItems];
 }
 
 function getActiveZeroBasedIndex(
