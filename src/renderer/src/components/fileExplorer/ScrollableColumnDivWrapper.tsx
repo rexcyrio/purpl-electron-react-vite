@@ -1,4 +1,3 @@
-import { useGetDirectoryContentsQuery } from "@renderer/store/redux-toolkit-query/electronIpcApiSlice";
 import type * as CSS from "csstype";
 import { useRef } from "react";
 import FileExplorerColumn from "./FileExplorerColumn";
@@ -13,7 +12,6 @@ export default function ScrollableColumnDivWrapper({
   columnIndex
 }: ScrollableColumnDivWrapperProps) {
   const divWrapperRef = useRef<HTMLDivElement | null>(null);
-  useGetDirectoryContentsQuery(incrementalFullPathWithListOfDrivesSentinel);
 
   /*
   const activeColumnIndex = useAppSelector(selectActiveColumnIndex);
