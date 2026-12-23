@@ -161,10 +161,11 @@ export function getNewActiveFullPathAfterArrowRight(
   fileExplorerActiveFullPath: string,
   previewColumn: Purpl.File[]
 ) {
-  const newActiveFullPath =
-    fileExplorerActiveFullPath + WINDOWS_PATH_SEPARATOR + previewColumn[0].longName;
-
-  return newActiveFullPath;
+  if (isRootDrive(fileExplorerActiveFullPath)) {
+    return fileExplorerActiveFullPath + previewColumn[0].longName;
+  } else {
+    return fileExplorerActiveFullPath + WINDOWS_PATH_SEPARATOR + previewColumn[0].longName;
+  }
 }
 
 export function isActiveAncestorRow(
