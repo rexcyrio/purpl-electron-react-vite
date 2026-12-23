@@ -8,6 +8,7 @@ import { Purpl } from "src/preload/types";
 import { useAppDispatch, useAppSelector } from "../../store/hooks";
 import VirtualisedRow from "./VirtualisedRow";
 import {
+  getActiveItemInColumn,
   getNewActiveFullPathAfterArrowDown,
   getNewActiveFullPathAfterArrowLeft,
   getNewActiveFullPathAfterArrowRight,
@@ -68,6 +69,17 @@ export default function VirtualisedColumn({ files, columnIndex }: VirtualisedCol
   }, [dispatch, fileExplorerActiveFullPath]);
 
   const handleArrowRight = useCallback(async () => {
+    const item = getActiveItemInColumn(
+      files,
+      fileExplorerActiveFullPath,
+      mappingFilenameToZeroBasedIndex
+    );
+
+    if (!item.isDirectory) {
+      // do nothing
+      return;
+    }
+
     try {
       const previewColumn = await trigger({
         folderPath: fileExplorerActiveFullPath,
@@ -87,7 +99,7 @@ export default function VirtualisedColumn({ files, columnIndex }: VirtualisedCol
       console.error(error);
       dispatch(openErrorSnackbarWithAlertText(String(error)));
     }
-  }, [dispatch, fileExplorerActiveFullPath, trigger]);
+  }, [dispatch, fileExplorerActiveFullPath, files, mappingFilenameToZeroBasedIndex, trigger]);
 
   const handleKeyDown = useCallback(
     (event: KeyboardEvent) => {

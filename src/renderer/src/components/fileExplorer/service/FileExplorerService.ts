@@ -217,3 +217,15 @@ export function isActiveColumn(fileExplorerActiveFullPath: string, columnIndex: 
 
   return isActiveColumn;
 }
+
+export function getActiveItemInColumn(
+  files: Purpl.File[],
+  fileExplorerActiveFullPath: string,
+  mappingFilenameToZeroBasedIndex: Record<string, number>
+) {
+  const pathComponents = generatePathComponents(fileExplorerActiveFullPath);
+  const zeroBasedIndex = getActiveZeroBasedIndex(pathComponents, mappingFilenameToZeroBasedIndex);
+  const activeItem = files[zeroBasedIndex];
+
+  return activeItem;
+}

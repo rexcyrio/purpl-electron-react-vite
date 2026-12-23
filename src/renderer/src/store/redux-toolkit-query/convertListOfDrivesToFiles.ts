@@ -15,7 +15,7 @@ export default function convertListOfDrivesToFiles(drives: Purpl.ListOfDrives) {
     isArchived: false,
     isCompressed: false,
     isDevice: false,
-    isDirectory: false,
+    isDirectory: true, // required for arrow right
     isEncrypted: false,
     isHidden: false,
     isNotContentIndexed: false,
