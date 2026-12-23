@@ -19,6 +19,8 @@ import {
 const rem = 16;
 const VIRTUALISED_ROW_PADDING = 5;
 
+const emptyResult = {};
+
 interface VirtualisedColumnProps {
   files: Purpl.File[];
   columnIndex: number;
@@ -28,7 +30,9 @@ export default function VirtualisedColumn({ files, columnIndex }: VirtualisedCol
   const dispatch = useAppDispatch();
   const fileExplorerActiveFullPath = useAppSelector((state) => state.fileExplorerActiveFullPath);
 
-  const [trigger] = useLazyGetDirectoryContentsQuery();
+  const [trigger] = useLazyGetDirectoryContentsQuery({
+    selectFromResult: () => emptyResult
+  });
 
   const mappingFilenameToZeroBasedIndex = useMemo(() => {
     const mapping: Record<string, number> = {};
