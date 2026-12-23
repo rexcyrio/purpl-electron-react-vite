@@ -8,6 +8,20 @@ function isRootDrive(fullPath: string) {
   return /^[A-Z]:\\$/.test(fullPath);
 }
 
+function generatePathComponents(fullPath: string): string[] {
+  /**
+   * - `"C:\\Users\\Stefan Lee"` -> `["C:", "Users", "Stefan Lee"]`
+   * - `"C:\\"` -> `["C:", ""]`
+   */
+  const pathComponents = fullPath.split(WINDOWS_PATH_SEPARATOR);
+
+  if (isRootDrive(fullPath)) {
+    return [pathComponents[0]];
+  } else {
+    return pathComponents;
+  }
+}
+
 /**
  *
  * @param fullPath `"C:\\Users\\Stefan Lee"`
@@ -18,6 +32,7 @@ function generateIncrementalFullPaths(fullPath: string): string[] {
     return [fullPath];
   }
 
+  /** `"C:\\Users\\Stefan Lee"` -> `["C:", "Users", "Stefan Lee"]` */
   const pathComponents = fullPath.split(WINDOWS_PATH_SEPARATOR);
 
   const incrementalFullPaths: string[] = [];
@@ -97,7 +112,7 @@ export function getNewActiveFullPathAfterArrowUp(
   fileExplorerActiveFullPath: string,
   mappingFilenameToZeroBasedIndex: Record<string, number>
 ): string {
-  const pathComponents = fileExplorerActiveFullPath.split(WINDOWS_PATH_SEPARATOR);
+  const pathComponents = generatePathComponents(fileExplorerActiveFullPath);
   const zeroBasedIndex = getActiveZeroBasedIndex(pathComponents, mappingFilenameToZeroBasedIndex);
 
   if (zeroBasedIndex === 0) {
@@ -116,7 +131,7 @@ export function getNewActiveFullPathAfterArrowDown(
   fileExplorerActiveFullPath: string,
   mappingFilenameToZeroBasedIndex: Record<string, number>
 ): string {
-  const pathComponents = fileExplorerActiveFullPath.split(WINDOWS_PATH_SEPARATOR);
+  const pathComponents = generatePathComponents(fileExplorerActiveFullPath);
   const zeroBasedIndex = getActiveZeroBasedIndex(pathComponents, mappingFilenameToZeroBasedIndex);
 
   if (zeroBasedIndex === files.length - 1) {
