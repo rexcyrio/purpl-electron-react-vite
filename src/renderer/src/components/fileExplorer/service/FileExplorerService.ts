@@ -96,9 +96,13 @@ export function getNewActiveFullPathAfterArrowUp(
   files: Purpl.File[],
   fileExplorerActiveFullPath: string,
   mappingFilenameToZeroBasedIndex: Record<string, number>
-) {
+): string {
   const pathComponents = fileExplorerActiveFullPath.split(WINDOWS_PATH_SEPARATOR);
   const zeroBasedIndex = getActiveZeroBasedIndex(pathComponents, mappingFilenameToZeroBasedIndex);
+
+  if (zeroBasedIndex === 0) {
+    return fileExplorerActiveFullPath;
+  }
 
   const newZeroBasedIndex = zeroBasedIndex - 1;
   const newActiveFilename = files[newZeroBasedIndex].longName;
@@ -111,9 +115,13 @@ export function getNewActiveFullPathAfterArrowDown(
   files: Purpl.File[],
   fileExplorerActiveFullPath: string,
   mappingFilenameToZeroBasedIndex: Record<string, number>
-) {
+): string {
   const pathComponents = fileExplorerActiveFullPath.split(WINDOWS_PATH_SEPARATOR);
   const zeroBasedIndex = getActiveZeroBasedIndex(pathComponents, mappingFilenameToZeroBasedIndex);
+
+  if (zeroBasedIndex === files.length - 1) {
+    return fileExplorerActiveFullPath;
+  }
 
   const newZeroBasedIndex = zeroBasedIndex + 1;
   const newActiveFilename = files[newZeroBasedIndex].longName;
