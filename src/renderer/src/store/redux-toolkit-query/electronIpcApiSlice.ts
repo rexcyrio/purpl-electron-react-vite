@@ -41,6 +41,7 @@ export const electronIpcApi = createApi({
 
 export const {
   useGetDirectoryContentsQuery,
+  useLazyGetDirectoryContentsQuery,
   useGetLargeIconQuery,
   useGetListOfDrivesQuery,
   useGetSmallIconQuery,

@@ -1,4 +1,7 @@
+import { useLazyGetDirectoryContentsQuery } from "@renderer/store/redux-toolkit-query/electronIpcApiSlice";
+import { openErrorSnackbarWithAlertText } from "@renderer/store/slices/errorSnackbarSlice";
 import { setFileExplorerActiveFullPath } from "@renderer/store/slices/fileExplorerActiveFullPathSlice";
+import { AssertionError } from "@renderer/utilities/assertion";
 import { useCallback, useEffect, useMemo } from "react";
 import { List } from "react-window";
 import { Purpl } from "src/preload/types";
@@ -7,6 +10,7 @@ import VirtualisedRow from "./VirtualisedRow";
 import {
   getNewActiveFullPathAfterArrowDown,
   getNewActiveFullPathAfterArrowLeft,
+  getNewActiveFullPathAfterArrowRight,
   getNewActiveFullPathAfterArrowUp,
   isActiveColumn
 } from "./service/FileExplorerService";
@@ -15,7 +19,6 @@ const rem = 16;
 const VIRTUALISED_ROW_PADDING = 5;
 
 interface VirtualisedColumnProps {
-  /** already sorted by parent component */
   files: Purpl.File[];
   columnIndex: number;
 }
@@ -23,6 +26,8 @@ interface VirtualisedColumnProps {
 export default function VirtualisedColumn({ files, columnIndex }: VirtualisedColumnProps) {
   const dispatch = useAppDispatch();
   const fileExplorerActiveFullPath = useAppSelector((state) => state.fileExplorerActiveFullPath);
+
+  const [trigger] = useLazyGetDirectoryContentsQuery();
 
   const mappingFilenameToZeroBasedIndex = useMemo(() => {
     const mapping: Record<string, number> = {};
@@ -62,6 +67,28 @@ export default function VirtualisedColumn({ files, columnIndex }: VirtualisedCol
     dispatch(setFileExplorerActiveFullPath(newActiveFullPath));
   }, [dispatch, fileExplorerActiveFullPath]);
 
+  const handleArrowRight = useCallback(async () => {
+    try {
+      const previewColumn = await trigger({
+        folderPath: fileExplorerActiveFullPath,
+        isSortByFoldersFirst: true
+      }).unwrap();
+
+      if (previewColumn === undefined) {
+        throw new AssertionError();
+      }
+
+      const newActiveFullPath = getNewActiveFullPathAfterArrowRight(
+        fileExplorerActiveFullPath,
+        previewColumn
+      );
+      dispatch(setFileExplorerActiveFullPath(newActiveFullPath));
+    } catch (error) {
+      console.error(error);
+      dispatch(openErrorSnackbarWithAlertText(String(error)));
+    }
+  }, [dispatch, fileExplorerActiveFullPath, trigger]);
+
   const handleKeyDown = useCallback(
     (event: KeyboardEvent) => {
       switch (event.key) {
@@ -80,16 +107,16 @@ export default function VirtualisedColumn({ files, columnIndex }: VirtualisedCol
           handleArrowLeft();
           break;
 
-        // case "ArrowRight":
-        //   event.preventDefault();
-        //   dispatch(rightArrow());
-        //   break;
+        case "ArrowRight":
+          event.preventDefault();
+          handleArrowRight();
+          break;
 
         default:
           break;
       }
     },
-    [handleArrowDown, handleArrowLeft, handleArrowUp]
+    [handleArrowDown, handleArrowLeft, handleArrowRight, handleArrowUp]
   );
 
   useEffect(() => {

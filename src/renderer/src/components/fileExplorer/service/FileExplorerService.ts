@@ -4,12 +4,20 @@ import { Purpl } from "src/preload/types";
 const WINDOWS_PATH_SEPARATOR = "\\";
 const LIST_OF_DRIVES = "__LIST_OF_DRIVES__";
 
+function isRootDrive(fullPath: string) {
+  return /^[A-Z]:\\$/.test(fullPath);
+}
+
 /**
  *
  * @param fullPath `"C:\\Users\\Stefan Lee"`
  * @returns `["C:\\", "C:\\Users", "C:\\Users\\Stefan Lee"]`
  */
-function generateIncrementalFullPaths(fullPath: string) {
+function generateIncrementalFullPaths(fullPath: string): string[] {
+  if (isRootDrive(fullPath)) {
+    return [fullPath];
+  }
+
   const pathComponents = fullPath.split(WINDOWS_PATH_SEPARATOR);
 
   const incrementalFullPaths: string[] = [];
@@ -115,9 +123,38 @@ export function getNewActiveFullPathAfterArrowDown(
 }
 
 export function getNewActiveFullPathAfterArrowLeft(fileExplorerActiveFullPath: string) {
+  if (isRootDrive(fileExplorerActiveFullPath)) {
+    return fileExplorerActiveFullPath;
+  }
+
+  /** `"C:\\Users"` -> `["C:", "Users"]` */
   const pathComponents = fileExplorerActiveFullPath.split(WINDOWS_PATH_SEPARATOR);
+
+  /** `["C:", "Users"]` -> `["C:"]` */
   pathComponents.pop();
+
+  if (pathComponents.length === 1) {
+    /** `"C:\\"` */
+    const newActiveFullPath = pathComponents[0] + WINDOWS_PATH_SEPARATOR;
+
+    if (!isRootDrive(newActiveFullPath)) {
+      throw new AssertionError();
+    }
+
+    return newActiveFullPath;
+  }
+
   const newActiveFullPath = pathComponents.join(WINDOWS_PATH_SEPARATOR);
+
+  return newActiveFullPath;
+}
+
+export function getNewActiveFullPathAfterArrowRight(
+  fileExplorerActiveFullPath: string,
+  previewColumn: Purpl.File[]
+) {
+  const newActiveFullPath =
+    fileExplorerActiveFullPath + WINDOWS_PATH_SEPARATOR + previewColumn[0].longName;
 
   return newActiveFullPath;
 }
@@ -147,6 +184,10 @@ export function isActiveRow(
 }
 
 export function isActiveColumn(fileExplorerActiveFullPath: string, columnIndex: number) {
+  if (isRootDrive(fileExplorerActiveFullPath)) {
+    return columnIndex === 0;
+  }
+
   const pathComponents = fileExplorerActiveFullPath.split(WINDOWS_PATH_SEPARATOR);
   const isActiveColumn = columnIndex === pathComponents.length - 1;
 
