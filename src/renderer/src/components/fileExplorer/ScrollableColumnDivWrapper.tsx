@@ -1,5 +1,5 @@
 import type * as CSS from "csstype";
-import { useRef } from "react";
+import React, { useRef } from "react";
 import FileExplorerColumn from "./FileExplorerColumn";
 
 interface ScrollableColumnDivWrapperProps {
@@ -7,7 +7,7 @@ interface ScrollableColumnDivWrapperProps {
   columnIndex: number;
 }
 
-export default function ScrollableColumnDivWrapper({
+function ScrollableColumnDivWrapper({
   incrementalFullPathWithListOfDrivesSentinel,
   columnIndex
 }: ScrollableColumnDivWrapperProps) {
@@ -137,3 +137,7 @@ export default function ScrollableColumnDivWrapper({
     </div>
   );
 }
+
+// React.memo() is required here to prevent unnecessary rerenders (verified via React DevTools)
+export default React.memo(ScrollableColumnDivWrapper);
+

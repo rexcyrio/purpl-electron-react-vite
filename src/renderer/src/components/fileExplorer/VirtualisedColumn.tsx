@@ -2,7 +2,7 @@ import { useLazyGetDirectoryContentsQuery } from "@renderer/store/redux-toolkit-
 import { openErrorSnackbarWithAlertText } from "@renderer/store/slices/errorSnackbarSlice";
 import { setFileExplorerActiveFullPath } from "@renderer/store/slices/fileExplorerActiveFullPathSlice";
 import { AssertionError } from "@renderer/utilities/assertion";
-import { useCallback, useEffect, useMemo } from "react";
+import React, { useCallback, useEffect, useMemo } from "react";
 import { List } from "react-window";
 import { Purpl } from "src/preload/types";
 import { useAppDispatch, useAppSelector } from "../../store/hooks";
@@ -20,6 +20,7 @@ const rem = 16;
 const VIRTUALISED_ROW_PADDING = 5;
 
 const emptyResult = {};
+const MemoisedReactWindowList = React.memo(List);
 
 interface VirtualisedColumnProps {
   files: Purpl.File[];
@@ -85,10 +86,13 @@ export default function VirtualisedColumn({ files, columnIndex }: VirtualisedCol
     }
 
     try {
-      const previewColumn = await trigger({
-        folderPath: fileExplorerActiveFullPath,
-        isSortByFoldersFirst: true
-      }).unwrap();
+      const previewColumn = await trigger(
+        {
+          folderPath: fileExplorerActiveFullPath,
+          isSortByFoldersFirst: true
+        },
+        true // preferCacheValue: true
+      ).unwrap();
 
       if (previewColumn === undefined) {
         throw new AssertionError();
@@ -157,7 +161,7 @@ export default function VirtualisedColumn({ files, columnIndex }: VirtualisedCol
   );
 
   return (
-    <List
+    <MemoisedReactWindowList
       rowComponent={VirtualisedRow}
       rowCount={files.length}
       rowHeight={25}
