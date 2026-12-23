@@ -1,4 +1,4 @@
-import { useLazyGetDirectoryContentsQuery } from "@renderer/store/redux-toolkit-query/electronIpcApiSlice";
+import { electronIpcApi } from "@renderer/store/redux-toolkit-query/electronIpcApiSlice";
 import { openErrorSnackbarWithAlertText } from "@renderer/store/slices/errorSnackbarSlice";
 import { setFileExplorerActiveFullPath } from "@renderer/store/slices/fileExplorerActiveFullPathSlice";
 import { AssertionError } from "@renderer/utilities/assertion";
@@ -19,7 +19,6 @@ import {
 const rem = 16;
 const VIRTUALISED_ROW_PADDING = 5;
 
-const emptyResult = {};
 const MemoisedReactWindowList = React.memo(List);
 
 interface VirtualisedColumnProps {
@@ -30,10 +29,6 @@ interface VirtualisedColumnProps {
 export default function VirtualisedColumn({ files, columnIndex }: VirtualisedColumnProps) {
   const dispatch = useAppDispatch();
   const fileExplorerActiveFullPath = useAppSelector((state) => state.fileExplorerActiveFullPath);
-
-  const [trigger] = useLazyGetDirectoryContentsQuery({
-    selectFromResult: () => emptyResult
-  });
 
   const mappingFilenameToZeroBasedIndex = useMemo(() => {
     const mapping: Record<string, number> = {};
@@ -86,12 +81,14 @@ export default function VirtualisedColumn({ files, columnIndex }: VirtualisedCol
     }
 
     try {
-      const previewColumn = await trigger(
-        {
-          folderPath: fileExplorerActiveFullPath,
-          isSortByFoldersFirst: true
-        },
-        true // preferCacheValue: true
+      const previewColumn = await dispatch(
+        electronIpcApi.endpoints.getDirectoryContents.initiate(
+          {
+            folderPath: fileExplorerActiveFullPath,
+            isSortByFoldersFirst: true
+          },
+          { subscribe: false } // Does not subscribe to cache updates
+        )
       ).unwrap();
 
       if (previewColumn === undefined) {
@@ -107,7 +104,7 @@ export default function VirtualisedColumn({ files, columnIndex }: VirtualisedCol
       console.error(error);
       dispatch(openErrorSnackbarWithAlertText(String(error)));
     }
-  }, [dispatch, fileExplorerActiveFullPath, files, mappingFilenameToZeroBasedIndex, trigger]);
+  }, [dispatch, fileExplorerActiveFullPath, files, mappingFilenameToZeroBasedIndex]);
 
   const handleKeyDown = useCallback(
     (event: KeyboardEvent) => {
