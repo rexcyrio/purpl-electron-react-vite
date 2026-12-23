@@ -1,7 +1,5 @@
 import { useGetDirectoryContentsQuery } from "@renderer/store/redux-toolkit-query/electronIpcApiSlice";
-import { useMemo } from "react";
 import VirtualisedColumn from "./VirtualisedColumn";
-import { sortByFoldersFirst } from "./service/FileExplorerService";
 
 interface FileExplorerColumnNormalProps {
   incrementalFullPath: string;
@@ -12,9 +10,10 @@ export default function FileExplorerColumnNormal({
   incrementalFullPath,
   columnIndex
 }: FileExplorerColumnNormalProps) {
-  const { data: files = [] } = useGetDirectoryContentsQuery(incrementalFullPath);
+  const { data: files = [] } = useGetDirectoryContentsQuery({
+    folderPath: incrementalFullPath,
+    isSortByFoldersFirst: true
+  });
 
-  const sortedFiles = useMemo(() => sortByFoldersFirst(files), [files]);
-
-  return <VirtualisedColumn files={sortedFiles} columnIndex={columnIndex} />;
+  return <VirtualisedColumn files={files} columnIndex={columnIndex} />;
 }

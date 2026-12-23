@@ -1,6 +1,13 @@
+import { sortByFoldersFirst } from "@renderer/components/fileExplorer/service/FileExplorerService";
 import z from "zod";
 
-export default async function getDirectoryContentsQueryFn(folderPath: string) {
+export default async function getDirectoryContentsQueryFn({
+  folderPath,
+  isSortByFoldersFirst
+}: {
+  folderPath: string;
+  isSortByFoldersFirst: boolean;
+}) {
   try {
     const { status, message, data } = await window.api.getDirectoryContents(folderPath);
 
@@ -11,6 +18,10 @@ export default async function getDirectoryContentsQueryFn(folderPath: string) {
           message: message
         }
       };
+    }
+
+    if (isSortByFoldersFirst) {
+      return { data: sortByFoldersFirst(data) };
     }
 
     return { data };
